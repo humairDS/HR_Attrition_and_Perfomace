@@ -1,0 +1,10 @@
+# Data is not redistributed: download it from Kaggle (see README)
+data/
+
+# Jupyter / editor artefacts
+.ipynb_checkpoints/
+.virtual_documents/
+__pycache__/
+
+# Personal notes
+*Revision Notes*

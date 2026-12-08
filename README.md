@@ -4,6 +4,8 @@
 
 **Tools:** Python (pandas, NumPy, SciPy, statsmodels, scikit-learn, seaborn, matplotlib), Jupyter
 
+**Full report:** [reports/HR_Attrition_Report.pdf](reports/HR_Attrition_Report.pdf), a 13-page explanation of every step, with charts and a glossary.
+
 **Data:** [IBM HR Analytics Employee Attrition & Performance](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) (Kaggle): 1,470 employees, 35 columns. This is a **fictional dataset created by IBM data scientists**, so the findings illustrate the method and do not describe a real company.
 
 > **Disclosure:** the original dataset is almost perfectly clean. To demonstrate data cleaning, I added common data-quality problems with `make_messy_data.py` (fixed random seed 42). The issues I detected matched what was injected.
@@ -13,6 +15,8 @@
 ## Key findings
 
 Overall attrition is **16.1%** (237 of 1,470 employees).
+
+![Attrition rate by group](images/attrition_by_category.png)
 
 1. **Overtime is the strongest single signal.** 30.5% of employees who work overtime left vs 10.4% of those who don't (95% CIs 26.3-35.1% and 8.7-12.4%).
 2. **Some roles and conditions stand out.** Sales Representatives (39.8%, 33 of 83) and Laboratory Technicians (23.9%) leave most; Research Directors least (2.5%, 2 of 80). Frequent travellers leave at 24.9% vs 8.0% for non-travellers; single employees at 25.5% vs 10.1% for divorced.
@@ -37,7 +41,7 @@ Chi-square tests for categorical factors and Welch t-tests (with Mann-Whitney as
 - 5-fold stratified cross-validation repeated 3 times on the training set, with `class_weight="balanced"` because only 16% of employees leave. Accuracy is not used as the main metric: always predicting "stays" would score 84%.
 - Held-out test set (294 employees, 47 leavers) for Model B: ROC-AUC 0.783, recall 0.64, precision 0.37. This split is small and noisy, so the cross-validated figures are the main result.
 - Dropping the sensitive features cost no measurable performance.
-- The tree and the logistic model agree on the main drivers (total experience, overtime, income, stock options, number of past employers).
+- The tree and the logistic model agree on the main drivers (total experience, overtime, number of past employers, job level, stock options).
 
 **Strongest drivers in the final model (odds ratios, holding other features fixed):** overtime (4.8), frequent travel (4.5 vs no travel), Laboratory Technician (5.4) and Sales Representative (3.9) roles (both vs Healthcare Representative). Protective: more total experience (0.41 per standard deviation), stock option level (0.64), environment satisfaction (0.66), job satisfaction (0.69), more years with the current manager (0.67).
 
@@ -72,7 +76,7 @@ The model works much better for younger and single employees than for older and 
 | Impossible ages (5, 150, 999) | 3 | Set to missing (valid range 18-70) |
 | Negative total working years | 3 | Set to missing |
 | Income more than 3x the median of its job level | 5 | Set to missing (a group-based rule, because a plain IQR rule flags genuine senior salaries) |
-| Missing values | Age 29, MonthlyIncome 44, JobSatisfaction 58 | Median by job level (numeric), most frequent value (JobSatisfaction), plus `_was_missing` flag columns |
+| Missing values (after setting invalid values to missing) | Age 32, MonthlyIncome 49, TotalWorkingYears 3, JobSatisfaction 58 | Median by job level (numeric), most frequent value (JobSatisfaction), plus `_was_missing` flag columns |
 | Constant columns | 3 | Dropped (EmployeeCount, StandardHours, Over18) |
 
 After filling, I re-checked that years at the company never exceeded total working years and that age and experience were consistent.
@@ -91,17 +95,21 @@ After filling, I re-checked that years at the company never exceeded total worki
 
 ## Repository structure
 ```
-hr-attrition-project/
+HR_Attrition_and_Perfomace/
   README.md
   requirements.txt
-  make_messy_data.py
+  make_messy_data.py          # injects data-quality problems into the Kaggle file
   notebooks/
     01_cleaning.ipynb
     02_analysis.ipynb
     03_modeling.ipynb
-  images/
+  images/                     # charts produced by the notebooks
+  reports/
+    HR_Attrition_Report.pdf   # full written report
+    figures/                  # report charts
+    build_report.py           # rebuilds the report from the cleaned data
 ```
-To reproduce: download the Kaggle dataset into `data/raw/`, run `python make_messy_data.py`, then run the notebooks in order. Raw and cleaned data are not included in this repository.
+To reproduce: `pip install -r requirements.txt`, download the Kaggle dataset into `data/raw/`, run `python make_messy_data.py`, then run the notebooks in order. Rebuild the report with `python reports/build_report.py`. Raw and cleaned data are not included in this repository.
 
 ## Author
 Humair Basheer | [LinkedIn](https://www.linkedin.com/in/humairbasheer/) | [email](mailto:humairbashiryousufi@gmail.com)
